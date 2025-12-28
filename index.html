@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HELLO | Master System v2.3</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url('1000200137.jpg') center/cover no-repeat fixed; color:white; min-height:100vh; }
+.m-glass { background: rgba(15,15,20,0.85); backdrop-filter: blur(15px); border:1px solid rgba(139,92,246,0.2); border-radius:28px; padding:1.5rem; }
+.input-mobile { background: rgba(15,15,15,0.7); border:1px solid rgba(139,92,246,0.3); color:white; padding:0.8rem; border-radius:18px; width:100%; outline:none; transition:0.3s; }
+.input-mobile:focus { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,0.2);}
+.btn-main { background: linear-gradient(135deg,#8b5cf6 0%,#6d28d9 100%); padding:1rem; border-radius:18px; font-weight:800; width:100%; border:none; color:white; cursor:pointer; transition:0.3s; text-transform:uppercase; }
+.btn-main:hover { transform:translateY(-2px); box-shadow:0 10px 20px rgba(139,92,246,0.3); }
+.tab-bar { position:fixed; bottom:15px; left:15px; right:15px; height:75px; background: rgba(10,10,15,0.95); display:flex; justify-content:space-around; align-items:center; border-radius:25px; border:1px solid rgba(139,92,246,0.2); }
+.tab-item { color:#666; display:flex; flex-direction:column; align-items:center; font-size:10px; font-weight:bold; cursor:pointer; padding:10px; border-radius:12px; transition:0.3s; }
+.tab-item.active { color:#8b5cf6; background: rgba(139,92,246,0.15); transform:translateY(-5px);}
+.tab-item i { font-size:18px; margin-bottom:4px;}
+.modal { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); z-index:9999; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+
+<!-- Auth Section -->
+<div id="authSection" class="min-h-screen flex flex-col items-center justify-center p-8">
+  <div class="text-center mb-6">
+    <h1 class="text-4xl font-extrabold mb-2 text-purple-400">FEROX ON TOP</h1>
+    <p class="text-lg text-gray-400">FEROX TEAM</p>
+  </div>
+
+  <div id="loginBox" class="w-full max-w-md space-y-5">
+    <div class="m-glass space-y-4">
+      <input type="email" id="logEmail" placeholder="Email Address" class="input-mobile">
+      <input type="password" id="logPass" placeholder="Password" class="input-mobile">
+      <button onclick="handleLogin()" class="btn-main w-full"><i class="fas fa-sign-in-alt mr-2"></i>LOGIN</button>
+      <p class="text-xs text-gray-400 text-center">No account? <button onclick="toggleAuth('signup')" class="text-purple-400 font-bold hover:text-purple-300">Sign Up</button></p>
+    </div>
+  </div>
+
+  <div id="signupBox" class="w-full max-w-md space-y-5 hidden">
+    <div class="m-glass space-y-4">
+      <input type="text" id="regUser" placeholder="Username" class="input-mobile">
+      <input type="email" id="regEmail" placeholder="Email Address" class="input-mobile">
+      <input type="password" id="regPass" placeholder="Password" class="input-mobile">
+      <input type="text" id="regRef" placeholder="Referral Code (Required)" class="input-mobile">
+      <button onclick="handleSignup()" class="btn-main w-full"><i class="fas fa-user-plus mr-2"></i>REGISTER</button>
+      <button onclick="toggleAuth('login')" class="w-full text-xs mt-2 text-gray-500 font-bold hover:text-white transition"><i class="fas fa-arrow-left mr-2"></i>Back to Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" class="hidden p-6">
+  <header class="fixed top-0 w-full p-4 bg-black/80 backdrop-blur-xl flex justify-between items-center border-b border-purple-500/20 z-50">
+    <div>
+      <h2 id="displayUser" class="font-bold text-lg"></h2>
+      <div id="roleBadgeContainer"></div>
+    </div>
+    <div class="bg-purple-600/20 px-4 py-2 rounded-2xl border border-purple-500/30">
+      <span id="userCredits">0</span> <i class="fas fa-coins text-yellow-500 ml-2"></i>
+    </div>
+  </header>
+
+  <div class="pt-28">
+    <div id="homePage" class="page active">
+      <div class="m-glass p-6 text-center">
+        <h3 class="font-bold text-lg mb-2">Status: <span class="text-green-500">Online</span></h3>
+        <p class="text-gray-400 text-sm">Welcome to PRIME PANEL</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tab-bar">
+    <button onclick="switchTab('homePage', this)" class="tab-item active"><i class="fas fa-home"></i><span>Home</span></button>
+    <button onclick="switchTab('profilePage', this)" class="tab-item"><i class="fas fa-user-shield"></i><span>Profile</span></button>
+  </nav>
+</div>
+
+<script>
+const USER_API = "https://sheetdb.io/api/v1/dr3l2l1kzbwq4";
+const GOD_REF = "RAHUL_GOD_99";
+let user = null;
+
+function toggleAuth(mode){
+  document.getElementById('loginBox').classList.toggle('hidden', mode==='signup');
+  document.getElementById('signupBox').classList.toggle('hidden', mode!=='signup');
+}
+
+async function handleSignup(){
+  const username = document.getElementById('regUser').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value.trim();
+  const referral = document.getElementById('regRef').value.trim().toUpperCase();
+  if(!username || !email || !password || !referral){ alert("All fields including referral code are required!"); return; }
+  const userData = { username, email, password, referral, credits: referral===GOD_REF?999999:100, role: referral===GOD_REF?'owner':'reseller' };
+  try{
+    const response = await fetch(USER_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[userData]})});
+    if(response.ok){ alert("Registered Successfully!"); toggleAuth('login'); }
+    else alert("Registration failed! Email may already exist.");
+  }catch(e){ alert("Registration error!"); console.error(e);}
+}
+
+async function handleLogin(){
+  const email = document.getElementById('logEmail').value.trim();
+  const pass = document.getElementById('logPass').value.trim();
+  if(!email||!pass){alert("Enter email and password");return;}
+  try{
+    const res=await fetch(`${USER_API}/search?email=${encodeURIComponent(email)}&password=${encodeURIComponent(pass)}`);
+    const data=await res.json();
+    if(data.length>0){user=data[0]; localStorage.setItem('modsUser',JSON.stringify(user)); startApp();}
+    else alert("Invalid credentials!");
+  }catch(e){alert("Login failed"); console.error(e);}
+}
+
+function startApp(){
+  document.getElementById('authSection').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('displayUser').innerText=user.username;
+  document.getElementById('userCredits').innerText=user.credits;
+  document.getElementById('roleBadgeContainer').innerHTML=`<span class="badge ${user.role}">${user.role.toUpperCase()}</span>`;
+}
+
+function switchTab(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
